@@ -55,16 +55,13 @@ static void CtrlR() {
     SendInput(4, in, sizeof(INPUT));
 }
 static void Apply(HWND w) {
-    char c[64];
-    if (g_method == 1) {
-        char v[16]; sprintf(v, "%d", g_level);
-        WritePrivateProfileStringA("Setting", "FilterLevel", v, "d2lootfilter.ini");
-        CtrlR();
-    } else {
-        sprintf(c, "/fl %d", g_level); ChatSend(w, c);
-        ChatSend(w, "/reload");
-    }
-    Log("applied level %d (method %d)", g_level, g_method);
+    char v[16], path[64];
+    sprintf(v, "%d", g_level);
+    sprintf(path, "./filter_%d.filter", g_level);
+    WritePrivateProfileStringA("Setting", "FilterLevel", v, "d2lootfilter.ini");
+    WritePrivateProfileStringA("Setting", "Path", path, "d2lootfilter.ini");
+    if (g_method == 1) CtrlR(); else ChatSend(w, "/reload");
+    Log("applied level %d -> %s (method %d)", g_level, path, g_method);
 }
 
 static bool Down(int vk) { return (GetAsyncKeyState(vk) & 0x8000) != 0; }
@@ -114,6 +111,9 @@ BOOL APIENTRY DllMain(HMODULE h, DWORD r, LPVOID) {
         g_kDn1 = Cfg("key_down", VK_SUBTRACT); g_kDn2 = Cfg("key_down2", VK_OEM_MINUS);
         char d[MAX_PATH]; sprintf(d, "%s\\d2lootfilter.ini", g_dir);
         g_level = GetPrivateProfileIntA("Setting", "FilterLevel", 1, "d2lootfilter.ini");
+        { char pp[64]; sprintf(pp, "./filter_%d.filter", g_level < 0 ? 0 : g_level);
+          char cur[MAX_PATH]; GetPrivateProfileStringA("Setting", "Path", "", cur, MAX_PATH, "d2lootfilter.ini");
+          if (strcmp(cur, pp)) Log("note: ini Path=%s, expected %s", cur, pp); }
         if (g_level > g_max) g_level = g_max;
         if (g_level < g_min) g_level = g_min;
         remove(g_log);
