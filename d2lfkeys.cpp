@@ -9,6 +9,7 @@ static char g_dir[MAX_PATH], g_ini[MAX_PATH], g_log[MAX_PATH], g_lfini[MAX_PATH]
 static int  g_logging = 1, g_max = 4, g_min = 0, g_level = 1, g_method = 0; // 0=chat cmds, 1=Ctrl+R
 static unsigned g_ingameRva = 0xF79E0;
 static HMODULE g_d2client = 0;
+static void Announce(int lvl);
 static int g_kUp1, g_kUp2, g_kDn1, g_kDn2;
 
 static void Log(const char* f, ...) {
@@ -61,9 +62,19 @@ static void Apply(HWND w) {
     WritePrivateProfileStringA("Setting", "FilterLevel", v, g_lfini);
     WritePrivateProfileStringA("Setting", "Path", path, g_lfini);
     if (g_method == 1) CtrlR(); else ChatSend(w, "/reload");
+    Announce(g_level);
     Log("applied level %d -> %s (method %d)", g_level, path, g_method);
 }
 
+static int g_announce = 1;
+static void Announce(int lvl) {
+    static const wchar_t* N[] = { L"Filter level 0 (none)", L"Filter level 1 (minimal)", L"Filter level 2 (moderate)", L"Filter level 3 (aggressive)" };
+    if (!g_announce || !g_d2client) return;
+    const wchar_t* t = N[lvl < 0 ? 0 : (lvl > 3 ? 3 : lvl)];
+    typedef void (__stdcall *PrintFn)(const wchar_t*, int);
+    PrintFn fn = (PrintFn)((BYTE*)g_d2client + 0x75EB0);
+    __try { fn(t, 4); } __except (EXCEPTION_EXECUTE_HANDLER) { Log("announce failed"); }
+}
 static bool Down(int vk) { return (GetAsyncKeyState(vk) & 0x8000) != 0; }
 
 static DWORD WINAPI Thread(LPVOID) {
@@ -107,6 +118,7 @@ BOOL APIENTRY DllMain(HMODULE h, DWORD r, LPVOID) {
         g_logging = Cfg("logging", 1);
         g_max = Cfg("max_level", 4); g_min = Cfg("min_level", 0);
         g_method = Cfg("method", 0);
+        g_announce = Cfg("announce", 1);
         g_ingameRva = (unsigned)Cfg("ingame_rva", 0xF79E0);
         g_kUp1 = Cfg("key_up", VK_ADD); g_kUp2 = Cfg("key_up2", VK_OEM_PLUS);
         g_kDn1 = Cfg("key_down", VK_SUBTRACT); g_kDn2 = Cfg("key_down2", VK_OEM_MINUS);
