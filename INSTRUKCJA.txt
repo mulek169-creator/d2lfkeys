@@ -1,0 +1,10 @@
+POZIOMY FILTRA JAK W BH (+ / -)
+
+1. item.filter  -> podmien (d2lootfilter 'Path=./item.filter'). Na gorze sa nowe reguly Hide z Stats "Filter Level".
+2. d2lootfilter.ini -> FilterLevel=1 (zakres 0-4, 0 = pokazuje wszystko, 4 = najostrzej).
+3. d2lfkeys.dll + d2lfkeys.ini -> do folderu gry, dopisz do DllToLoad: ...|d2lfkeys.dll
+   (dll buduje GitHub Actions z d2lfkeys.cpp, logging=1 domyslnie, log: d2lfkeys.log)
+4. W grze: + / Num+ = wyzej, - / Num- = nizej. Klawisze dzialaja tylko w grze i nie przy otwartym czacie.
+   Dll wpisuje do czatu "/fl N" i "/reload" - w czacie zobaczysz "Item Filter Loaded (... FilterLevel: N)".
+   Jesli to nie dziala: w d2lfkeys.ini ustaw method=1 (Ctrl+R; uwaga Ctrl+R moze tez przelaczyc bieg).
+Poziomy: 1 = bialy/inferior/1-sock, mikstury, gemy <flawless; 2 = + magiki, rev, yps/wms; 3 = + rare, runy 1-7, hp5/mp5 (tu wersja bez wyjatku elit).
