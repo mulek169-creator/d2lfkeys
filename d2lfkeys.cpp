@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <stdarg.h>
 
-static char g_dir[MAX_PATH], g_ini[MAX_PATH], g_log[MAX_PATH];
+static char g_dir[MAX_PATH], g_ini[MAX_PATH], g_log[MAX_PATH], g_lfini[MAX_PATH];
 static int  g_logging = 1, g_max = 4, g_min = 0, g_level = 1, g_method = 0; // 0=chat cmds, 1=Ctrl+R
 static unsigned g_ingameRva = 0xF79E0;
 static HMODULE g_d2client = 0;
@@ -58,8 +58,8 @@ static void Apply(HWND w) {
     char v[16], path[64];
     sprintf(v, "%d", g_level);
     sprintf(path, "./filter_%d.filter", g_level);
-    WritePrivateProfileStringA("Setting", "FilterLevel", v, "d2lootfilter.ini");
-    WritePrivateProfileStringA("Setting", "Path", path, "d2lootfilter.ini");
+    WritePrivateProfileStringA("Setting", "FilterLevel", v, g_lfini);
+    WritePrivateProfileStringA("Setting", "Path", path, g_lfini);
     if (g_method == 1) CtrlR(); else ChatSend(w, "/reload");
     Log("applied level %d -> %s (method %d)", g_level, path, g_method);
 }
@@ -103,6 +103,7 @@ BOOL APIENTRY DllMain(HMODULE h, DWORD r, LPVOID) {
         char* p = strrchr(g_dir, '\\'); if (p) *p = 0;
         sprintf(g_ini, "%s\\d2lfkeys.ini", g_dir);
         sprintf(g_log, "%s\\d2lfkeys.log", g_dir);
+        sprintf(g_lfini, "%s\\d2lootfilter.ini", g_dir);
         g_logging = Cfg("logging", 1);
         g_max = Cfg("max_level", 4); g_min = Cfg("min_level", 0);
         g_method = Cfg("method", 0);
@@ -110,9 +111,9 @@ BOOL APIENTRY DllMain(HMODULE h, DWORD r, LPVOID) {
         g_kUp1 = Cfg("key_up", VK_ADD); g_kUp2 = Cfg("key_up2", VK_OEM_PLUS);
         g_kDn1 = Cfg("key_down", VK_SUBTRACT); g_kDn2 = Cfg("key_down2", VK_OEM_MINUS);
         char d[MAX_PATH]; sprintf(d, "%s\\d2lootfilter.ini", g_dir);
-        g_level = GetPrivateProfileIntA("Setting", "FilterLevel", 1, "d2lootfilter.ini");
+        g_level = GetPrivateProfileIntA("Setting", "FilterLevel", 1, g_lfini);
         { char pp[64]; sprintf(pp, "./filter_%d.filter", g_level < 0 ? 0 : g_level);
-          char cur[MAX_PATH]; GetPrivateProfileStringA("Setting", "Path", "", cur, MAX_PATH, "d2lootfilter.ini");
+          char cur[MAX_PATH]; GetPrivateProfileStringA("Setting", "Path", "", cur, MAX_PATH, g_lfini);
           if (strcmp(cur, pp)) Log("note: ini Path=%s, expected %s", cur, pp); }
         if (g_level > g_max) g_level = g_max;
         if (g_level < g_min) g_level = g_min;
